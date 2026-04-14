@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Event Schedule - April 22, 2026</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #0056b3;
+            text-align: center;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-container input {
+            padding: 10px;
+            width: 80%;
+            max-width: 400px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .talk {
+            background-color: #e9f7ff;
+            border-left: 5px solid #007bff;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .talk.break {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        .talk h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+        .talk p {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+        .talk .time {
+            font-weight: bold;
+            color: #555;
+        }
+        .talk .speakers, .talk .category {
+            font-style: italic;
+            color: #666;
+        }
+        .talk .category span {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-size: 0.8em;
+        }
+        .talk-list {
+            list-style: none;
+            padding: 0;
+        }
+        .no-results {
+            text-align: center;
+            color: #888;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Technical Event Schedule</h1>
+        <h2>April 22, 2026</h2>
+
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category (e.g., AI, Web Development)">
+        </div>
+
+        <div id="schedule"></div>
+    </div>
+
+    <script>
+        const eventDate = new Date('2026-04-22T10:00:00'); // Event starts at 10:00 AM on April 22, 2026
+
+        const rawEventData = [
+            {
+                id: 'talk1',
+                title: 'Agent Dev',
+                speakers: ['Toni', 'Ben'],
+                category: ['coding', 'AI', 'Agents'],
+                duration: 60, // minutes
+                description: 'A comprehensive training on agent dev.'
+            },
+            {
+                id: 'talk2',
+                title: 'Introduction to Generative AI',
+                speakers: ['Alice Smith'],
+                category: ['AI', 'Machine Learning'],
+                duration: 60,
+                description: 'An overview of generative AI models and their applications.'
+            },
+            {
+                id: 'talk3',
+                title: 'Frontend Frameworks in 2026',
+                speakers: ['Bob Johnson'],
+                category: ['Web Development', 'Frontend'],
+                duration: 60,
+                description: 'Exploring the latest trends and best practices in frontend development.'
+            },
+            {
+                id: 'lunch',
+                title: 'Lunch Break',
+                isBreak: true,
+                duration: 60 // minutes
+            },
+            {
+                id: 'talk4',
+                title: 'Cloud Native Architectures',
+                speakers: ['Charlie Brown'],
+                category: ['Cloud', 'Architecture', 'DevOps'],
+                duration: 60,
+                description: 'Designing and deploying scalable applications in the cloud.'
+            },
+            {
+                id: 'talk5',
+                title: 'Data Science with Python',
+                speakers: ['Diana Miller'],
+                category: ['Data Science', 'Python'],
+                duration: 60,
+                description: 'A practical guide to data analysis and machine learning using Python.'
+            },
+            {
+                id: 'talk6',
+                title: 'Security Best Practices for Web Apps',
+                speakers: ['Eve Davis'],
+                category: ['Security', 'Web Development'],
+                duration: 60,
+                description: 'Essential security measures for modern web applications.'
+            }
+        ];
+
+        function formatTime(date) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function generateSchedule(data) {
+            const scheduleElement = document.getElementById('schedule');
+            scheduleElement.innerHTML = ''; // Clear previous schedule
+
+            let currentTime = new Date(eventDate);
+            const talksWithTimes = [];
+
+            data.forEach((item, index) => {
+                const startTime = new Date(currentTime);
+                const endTime = new Date(currentTime.getTime() + item.duration * 60 * 1000);
+
+                talksWithTimes.push({
+                    ...item,
+                    startTime: formatTime(startTime),
+                    endTime: formatTime(endTime)
+                });
+
+                currentTime = endTime;
+
+                // Add 10-minute transition after each talk/break, except after the last item
+                if (index < data.length - 1) {
+                    currentTime = new Date(currentTime.getTime() + 10 * 60 * 1000);
+                }
+            });
+
+            if (talksWithTimes.length === 0) {
+                scheduleElement.innerHTML = '<p class="no-results">No talks found matching your search criteria.</p>';
+                return;
+            }
+
+            talksWithTimes.forEach(item => {
+                const div = document.createElement('div');
+                div.classList.add('talk');
+                if (item.isBreak) {
+                    div.classList.add('break');
+                }
+
+                let speakersHtml = '';
+                if (item.speakers && item.speakers.length > 0) {
+                    speakersHtml = `<p class="speakers">Speakers: ${item.speakers.join(', ')}</p>`;
+                }
+
+                let categoryHtml = '';
+                if (item.category && item.category.length > 0) {
+                    categoryHtml = `<p class="category">Categories: ${item.category.map(cat => `<span>${cat}</span>`).join('')}</p>`;
+                }
+
+                div.innerHTML = `
+                    <h3>${item.title}</h3>
+                    <p class="time">${item.startTime} - ${item.endTime}</p>
+                    ${speakersHtml}
+                    ${categoryHtml}
+                    <p>${item.description || ''}</p>
+                `;
+                scheduleElement.appendChild(div);
+            });
+        }
+
+        function filterSchedule() {
+            const searchTerm = document.getElementById('categorySearch').value.toLowerCase();
+            const filteredTalks = rawEventData.filter(item => {
+                if (item.isBreak) {
+                    return true; // Always show breaks
+                }
+                if (!searchTerm) {
+                    return true; // Show all talks if search term is empty
+                }
+                return item.category && item.category.some(cat => cat.toLowerCase().includes(searchTerm));
+            });
+            generateSchedule(filteredTalks);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateSchedule(rawEventData);
+            document.getElementById('categorySearch').addEventListener('keyup', filterSchedule);
+        });
+    </script>
+</body>
+</html>
